@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Companies</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1b1f24;
+      --muted: #5e6872;
+      --line: #e3e7ec;
+      --focus: #1d4f91;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 36px 20px 56px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 650;
+    }
+
+    .count {
+      margin: 6px 0 22px;
+      color: var(--muted);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 650;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    select {
+      min-width: 220px;
+      padding: 9px 12px;
+      font: inherit;
+      font-size: 0.95rem;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 450;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid #cfd6de;
+      border-radius: 8px;
+    }
+
+    select:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      font-size: 0.75rem;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: #fafbfc;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    tbody tr:hover td { background: #f7f9fb; }
+
+    td.priority { font-variant-numeric: tabular-nums; }
+
+    .status {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      background: #eef2f6;
+      color: #31404f;
+    }
+
+    .status-applied { background: #e5f4ea; color: #146c36; }
+    .status-rejected { background: #fdecea; color: #9d2c2c; }
+
+    .empty {
+      margin: 0;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Companies</h1>
+    <p class="count" id="count"></p>
+
+    <div class="filters">
+      <label>
+        Group
+        <select id="group-filter"></select>
+      </label>
+      <label>
+        Status
+        <select id="status-filter"></select>
+      </label>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Group</th>
+            <th>Status</th>
+            <th>Priority</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="empty" id="empty" hidden>No companies match these filters.</p>
+    </div>
+  </main>
+
+  <script>
+    const companies = [
+      { company: "Teamtailor", group: "HR tech software", status: "To research", priority: 1 },
+      { company: "Mentimeter", group: "HR tech software", status: "To research", priority: 2 },
+      { company: "Visma", group: "HR tech software", status: "To research", priority: 3 },
+      { company: "Workday (Nordic team)", group: "HR tech software", status: "To research", priority: 4 },
+      { company: "Spotify", group: "Product company", status: "To research", priority: 4 },
+      { company: "Klarna", group: "Product company", status: "To research", priority: 3 },
+      { company: "King", group: "Product company", status: "To research", priority: 2 },
+      { company: "Tink", group: "Product company", status: "To research", priority: 1 },
+      { company: "Epidemic Sound", group: "Product company", status: "To research", priority: 1 },
+      { company: "Truecaller", group: "Product company", status: "To research", priority: 2 },
+      { company: "Voi", group: "Product company", status: "To research", priority: 3 },
+      { company: "Accenture Song", group: "Consultancy", status: "To research", priority: 4 },
+      { company: "Deloitte Digital", group: "Consultancy", status: "To research", priority: 4 },
+      { company: "Capgemini Invent (frog)", group: "Consultancy", status: "To research", priority: 3 },
+      { company: "IBM iX", group: "Consultancy", status: "To research", priority: 2 },
+      { company: "PwC", group: "Consultancy", status: "To research", priority: 1 },
+      { company: "Netlight", group: "Consultancy", status: "To research", priority: 1 },
+      { company: "Knowit", group: "Consultancy", status: "To research", priority: 2 },
+      { company: "Sopra Steria", group: "Consultancy", status: "To research", priority: 3 },
+      { company: "Tietoevry", group: "Consultancy", status: "To research", priority: 4 },
+      { company: "Ericsson", group: "Large company", status: "To research", priority: 4 },
+      { company: "Telia", group: "Large company", status: "To research", priority: 3 },
+      { company: "Vattenfall", group: "Large company", status: "To research", priority: 2 },
+      { company: "Volvo", group: "Large company", status: "To research", priority: 1 },
+      { company: "H&M", group: "Large company", status: "To research", priority: 1 },
+      { company: "SEB", group: "Large company", status: "To research", priority: 2 },
+      { company: "Swedbank", group: "Large company", status: "To research", priority: 3 },
+      { company: "Nordea", group: "Large company", status: "To research", priority: 4 },
+      { company: "Arbetsförmedlingen", group: "Public sector", status: "To research", priority: 4 },
+      { company: "Alva Labs", group: "Startup / scaleup", status: "To research", priority: 3 },
+      { company: "Hubert", group: "Startup / scaleup", status: "To research", priority: 2 },
+      { company: "Adway", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Bemlo", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "AlexisHR", group: "Startup / scaleup", status: "To research", priority: 2 },
+      { company: "Proxify", group: "Startup / scaleup", status: "To research", priority: 3 },
+      { company: "Quinyx", group: "Startup / scaleup", status: "To research", priority: 4 },
+      { company: "Jobylon", group: "Startup / scaleup", status: "To research", priority: 4 },
+      { company: "Fika Jobs", group: "Startup / scaleup", status: "To research", priority: 3 },
+      { company: "Commended.ai", group: "Startup / scaleup", status: "To research", priority: 2 },
+      { company: "Sana", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Lovable", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Legora", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Knowit", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "Tietoevry", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "Capgemini Sweden", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "Accenture Sweden", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "Cepheo", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "Sofigate", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "CGI", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "SEB", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "Tele2", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "Dustin", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "Addnode Group", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "Scandic Hotels", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "Polisen", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "Migrationsverket", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "Trafikverket", group: "Graduate programme", status: "To research", priority: 1 },
+      { company: "Avarda Group", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Atlar", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "nShift", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Tandem Health", group: "Startup / scaleup", status: "Rejected", priority: 1 },
+      { company: "Curoflow", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Hormona", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Nextory", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Telgea", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Qurrent", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Grale", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Parently", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Learnster", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Carla", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Younium", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Waitwhile", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Tendium", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Froda", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "evroc", group: "Startup / scaleup", status: "To research", priority: 1 },
+      { company: "Trustly", group: "Product company", status: "To research", priority: 1 },
+      { company: "Alfa Laval", group: "Large company", status: "To research", priority: 1 },
+      { company: "Tieto Caretech", group: "Large company", status: "Applied", priority: 1 }
+    ];
+
+    const groupFilter = document.getElementById("group-filter");
+    const statusFilter = document.getElementById("status-filter");
+    const rows = document.getElementById("rows");
+    const count = document.getElementById("count");
+    const empty = document.getElementById("empty");
+
+    function uniqueValues(key) {
+      return [...new Set(companies.map((company) => company[key]))];
+    }
+
+    function fillSelect(select, values, allLabel) {
+      select.append(new Option(allLabel, ""));
+      values.forEach((value) => select.append(new Option(value, value)));
+    }
+
+    function statusClass(status) {
+      return "status status-" + status.toLowerCase().replace(/\s+/g, "-");
+    }
+
+    function render() {
+      const group = groupFilter.value;
+      const status = statusFilter.value;
+      const visible = companies.filter((company) => {
+        return (group === "" || company.group === group) &&
+          (status === "" || company.status === status);
+      });
+
+      rows.replaceChildren(...visible.map((company) => {
+        const row = document.createElement("tr");
+        const statusCell = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = statusClass(company.status);
+        badge.textContent = company.status;
+        statusCell.append(badge);
+
+        const cells = [
+          company.company,
+          company.group,
+          statusCell,
+          String(company.priority)
+        ];
+
+        cells.forEach((value, index) => {
+          if (value instanceof HTMLElement) {
+            row.append(value);
+            return;
+          }
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          if (index === 3) cell.className = "priority";
+          row.append(cell);
+        });
+
+        return row;
+      }));
+
+      const shown = visible.length;
+      const total = companies.length;
+      count.textContent = shown === total
+        ? shown + " companies"
+        : shown + " of " + total + " companies";
+      empty.hidden = shown > 0;
+    }
+
+    fillSelect(groupFilter, uniqueValues("group"), "All groups");
+    fillSelect(statusFilter, uniqueValues("status"), "All statuses");
+    groupFilter.addEventListener("change", render);
+    statusFilter.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
